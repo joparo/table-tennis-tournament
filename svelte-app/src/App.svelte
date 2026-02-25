@@ -27,6 +27,16 @@
   let showPreviousWinners = false
   let previousWinners: { name: string; wins: number }[] = []
 
+  const getRoundName = (totalRounds: number, roundIndex: number): string => {
+    const fromEnd = totalRounds - roundIndex
+
+    if (fromEnd === 1) return 'Final'
+    if (fromEnd === 2) return 'Semi final'
+    if (fromEnd === 3) return 'Quarter finals'
+
+    return `Round ${roundIndex + 1}`
+  }
+
   const getChampion = (): string | null => {
     if (!bracket.length) return null
     const lastRound = bracket[bracket.length - 1]
@@ -400,7 +410,7 @@
           <div class="rounds">
             {#each bracket as round, roundIndex}
               <div class="round">
-                <h3>Round {roundIndex + 1}</h3>
+                <h3>{getRoundName(bracket.length, roundIndex)}</h3>
                 <ul>
                   {#each round as match, matchIndex}
                     {#if !(roundIndex === 0 && match.p1 && !match.p2)}
