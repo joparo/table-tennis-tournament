@@ -171,11 +171,32 @@
     const firstRound: Round = []
     let seedIndex = 0
 
+    // Decide which matches should contain a BYE, spreading them across
+    // bracket pairs so players with BYEs don't immediately face each other.
+    const byeMatchIndexes = new Set<number>()
+    let remainingByes = byes
+
+    // First, assign at most one BYE per pair (matches 0–1, 2–3, ...)
+    const pairCount = Math.floor(matchesCount / 2)
+    for (let pair = 0; pair < pairCount && remainingByes > 0; pair++) {
+      const matchIndex = pair * 2
+      byeMatchIndexes.add(matchIndex)
+      remainingByes--
+    }
+
+    // If any BYEs remain, assign them to remaining matches
+    for (let i = 0; i < matchesCount && remainingByes > 0; i++) {
+      if (!byeMatchIndexes.has(i)) {
+        byeMatchIndexes.add(i)
+        remainingByes--
+      }
+    }
+
     for (let i = 0; i < matchesCount; i += 1) {
       let p1: string | null = null
       let p2: string | null = null
 
-      if (i < byes) {
+      if (byeMatchIndexes.has(i)) {
         // One player and a BYE in this match
         p1 = seeded[seedIndex++] ?? null
         p2 = null
